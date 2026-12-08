@@ -1,0 +1,2592 @@
+<!DOCTYPE html>
+<html lang="mr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>संग्राम - GP पोर्टल जनरेटर (डेमो)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans Devanagari","Mukta",system-ui,sans-serif;background:#f4f1ea;color:#222}
+.top{background:linear-gradient(90deg,#ff9933,#fff 50%,#138808);height:6px}
+header.app{background:#7a1f2b;color:#fff;padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header.app h1{margin:0;font-size:20px}header.app small{opacity:.8}
+.wrap{max-width:1100px;margin:auto;padding:16px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}.tabs button{padding:10px 16px;border:0;border-radius:8px;background:#e5dfd0;font:inherit;cursor:pointer}.tabs button.on{background:#7a1f2b;color:#fff}
+.card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 2px 8px #0001;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+label{display:block;font-size:13px;color:#555;margin-bottom:3px}input,select,textarea{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;font:inherit}
+textarea{min-height:70px}.btn{background:#ff7a00;color:#fff;border:0;padding:12px 22px;border-radius:10px;font:inherit;font-size:16px;cursor:pointer}
+.btn.alt{background:#138808}.chk{display:flex;flex-wrap:wrap;gap:8px}.chk label{display:flex;gap:6px;align-items:center;background:#f4f1ea;padding:6px 10px;border-radius:20px;color:#222;margin:0}.chk input{width:auto}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #eee;text-align:left;font-size:14px}
+.timer{font-weight:700;color:#138808}
+/* generated portal */
+#portal{display:none}
+.p-banner{color:#fff;text-align:center;padding:28px 12px;background:var(--c)}
+.p-banner h1{margin:0;font-size:clamp(22px,5vw,38px)}.p-banner p{margin:6px 0 0;opacity:.9}
+.p-menu{background:#fff;position:sticky;top:0;display:flex;gap:4px;overflow:auto;padding:6px;box-shadow:0 2px 6px #0002;z-index:5}
+.p-menu a{white-space:nowrap;padding:8px 14px;border-radius:8px;color:var(--c);text-decoration:none;font-weight:600}.p-menu a:hover{background:#f1ece0}
+.p-sec{max-width:1000px;margin:18px auto;padding:0 14px}.p-sec h2{color:var(--c);border-left:6px solid var(--c);padding-left:10px}
+.p-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.p-card{background:#fff;border-radius:14px;padding:16px;text-align:center;box-shadow:0 2px 8px #0001;border-top:3px solid var(--c)}
+.av{width:64px;height:64px;border-radius:50%;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 8px}
+.stat b{display:block;font-size:26px;color:var(--c)}
+.svc{border-top:4px solid var(--c)}
+.p-foot{background:#222;color:#ddd;text-align:center;padding:14px;margin-top:24px;font-size:13px}
+.back{position:fixed;right:12px;bottom:12px;background:#222;color:#fff;padding:10px 14px;border-radius:20px;cursor:pointer;z-index:9;font-size:13px}
+
+/* ===== cinematic photo slider ===== */
+.sl{position:relative;border-radius:var(--rad,14px);overflow:hidden;background:#111;color:#fff;box-shadow:0 8px 28px #0004;outline:none}
+.sl-stage{position:relative;aspect-ratio:16/9;overflow:hidden;touch-action:pan-y}
+.sl[data-v="1"] .sl-stage{aspect-ratio:21/9}.sl[data-v="2"] .sl-stage{aspect-ratio:3/2}
+.sl-s{position:absolute;inset:0;opacity:0;transition:opacity 1.1s ease}.sl-s.on{opacity:1;z-index:1}
+.sl-s img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1);transform-origin:var(--o,50% 50%)}
+.sl-s.on img{animation:slkb 8s ease-out forwards}@keyframes slkb{from{transform:scale(1)}to{transform:scale(1.12)}}
+.sl-shade{position:absolute;inset:0;z-index:2;background:linear-gradient(0deg,#000d 0%,#0005 38%,#0000 65%);pointer-events:none}
+.sl-cap{position:absolute;z-index:3;left:6%;right:6%;bottom:12%;max-width:640px;pointer-events:none}
+.sl[data-v="1"] .sl-cap{left:50%;transform:translateX(-50%);text-align:center;width:88%}.sl[data-v="2"] .sl-cap{left:auto;right:6%;text-align:right;border-right:4px solid var(--c2,#f0c36d);padding-right:12px}
+.sl[data-v="0"] .sl-cap{border-left:4px solid var(--c2,#f0c36d);padding-left:12px}
+.sl-t{margin:0;font-size:clamp(20px,4.2vw,36px);line-height:1.2;font-family:var(--ff,inherit)}.sl-d{margin:6px 0 0;font-size:clamp(13px,2vw,17px);opacity:.92}
+.sl-cap .sl-t,.sl-cap .sl-d{opacity:0;transform:translateY(16px)}.sl-cap.go .sl-t{animation:slup .7s .25s ease forwards}.sl-cap.go .sl-d{animation:slup .7s .55s ease forwards}
+@keyframes slup{to{opacity:1;transform:none}}.sl-cap.go .sl-d{--x:.92}
+.sl-ar{position:absolute;z-index:4;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:#0007;color:#fff;font-size:26px;cursor:pointer;backdrop-filter:blur(3px)}
+.sl-ar:hover{background:var(--c2,#f0c36d)}.sl-prev{left:10px}.sl-next{right:10px}
+.sl-count{position:absolute;z-index:4;top:12px;right:14px;background:#0007;padding:4px 12px;border-radius:20px;font-size:13px;letter-spacing:1px}
+.sl-bar{position:absolute;z-index:4;left:0;right:0;bottom:0;height:4px;background:#fff3}.sl-bar i{display:block;height:100%;width:0;background:var(--c2,#f0c36d);box-shadow:0 0 8px var(--c2,#f0c36d)}
+.sl-thumbs{display:flex;gap:8px;padding:10px;overflow-x:auto;background:#1b1b1b}
+.sl-th{flex:0 0 96px;height:58px;border:2px solid transparent;border-radius:8px;overflow:hidden;padding:0;cursor:pointer;opacity:.55;transition:.25s;background:#000}
+.sl-th img{width:100%;height:100%;object-fit:cover;display:block}.sl-th.on{opacity:1;border-color:var(--c2,#f0c36d);transform:translateY(-2px)}
+.sl-dots{display:none;justify-content:center;gap:8px;padding:10px;background:#1b1b1b}
+.sl-dot{width:8px;height:8px;border-radius:8px;border:0;padding:0;background:#fff5;transition:.3s}.sl-dot.on{width:22px;background:var(--c2,#f0c36d)}
+@media(max-width:700px){.sl-thumbs{display:none}.sl-dots{display:flex}.sl-stage,.sl[data-v="1"] .sl-stage,.sl[data-v="2"] .sl-stage{aspect-ratio:4/5}.sl-ar{width:36px;height:36px;font-size:20px}.sl-cap{bottom:9%}.sl[data-v="2"] .sl-cap{right:5%}}
+@media(prefers-reduced-motion:reduce){.sl-s.on img{animation:none}.sl-s{transition:none}}
+/* ===== per-GP styles + animations ===== */
+.st{font-family:var(--ff,inherit);background:var(--bg,#f4f1ea);min-height:100vh}
+.st .p-card{border-radius:var(--rad,14px);transition:transform .25s,box-shadow .25s}
+.st .p-card:hover{transform:translateY(-4px);box-shadow:0 10px 22px #0002}
+.st .p-menu a{transition:background .2s,color .2s,transform .2s}.st .p-menu a:hover{transform:translateY(-1px)}
+.st .p-menu a.act{background:var(--c);color:#fff!important}
+.st3 .p-menu a.act{background:#d4af37!important;color:#14213d!important}
+.p-banner{position:relative;overflow:hidden}
+.p-banner h1,.p-banner p{position:relative;z-index:2}
+.p-banner h1{animation:hdrIn .9s both}.p-banner p{animation:hdrIn .9s .25s both}.p-banner .tag{animation:hdrIn .9s .45s both;font-style:italic;opacity:.95;margin-top:8px;position:relative;z-index:2}
+.p-banner:before,.p-banner:after{content:"";position:absolute;border-radius:50%;background:#fff2;animation:floaty 9s ease-in-out infinite}
+.p-banner:before{width:220px;height:220px;left:-60px;top:-80px}.p-banner:after{width:160px;height:160px;right:-40px;bottom:-70px;animation-delay:-4s}
+@keyframes hdrIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes floaty{0%,100%{transform:translate(0,0)}50%{transform:translate(24px,18px)}}
+.rv{opacity:0;transition:opacity .7s ease,transform .7s ease}.rv.in{opacity:1;transform:none}
+.rv-up{transform:translateY(26px)}.rv-fade{transform:none}.rv-zoom{transform:scale(.8)}.rv-left{transform:translateX(-46px)}.rv-right{transform:translateX(46px)}.rv-flip{transform:perspective(700px) rotateX(-16deg);transform-origin:top center}.rv-pop{transform:scale(.55) translateY(12px)}.rv-rot{transform:rotate(-3deg) scale(.9)}
+.p-sec h2{position:relative;display:inline-block}
+.p-sec h2:after{content:"";position:absolute;left:10px;bottom:-4px;height:3px;width:0;background:var(--c2,var(--c));transition:width .8s .3s}
+.p-sec.in h2:after{width:70%}
+.av{transition:transform .4s}.p-card:hover .av{transform:rotate(360deg) scale(1.1)}
+.abh{background:linear-gradient(135deg,#fff8e6,#e8f5e9);border:2px dashed var(--c)}
+.abh .pt{display:inline-block;background:var(--c);color:#fff;border-radius:20px;padding:3px 12px;margin:3px;font-size:13px}
+/* style 1 परंपरा */
+.st1{--ff:"Noto Serif Devanagari","Tiro Devanagari Marathi",Georgia,serif;--bg:#f7f1e3;--rad:10px}.st1 .p-banner{border-bottom:6px double #f0c36d;padding:36px 12px}
+/* style 2 आधुनिक */
+.st2{--bg:#f3f6fb;--rad:22px}.st2 .p-banner{text-align:left;padding:34px 7%;background:#fff!important;color:var(--c);border-bottom:4px solid var(--c)}.st2 .p-banner:before,.st2 .p-banner:after{background:var(--c);opacity:.08}.st2 .p-menu{border-radius:0 0 22px 22px;margin:0 2%}.st2 .p-menu a{border-radius:20px}
+/* style 3 राजेशाही */
+.st3{--bg:#14213d;--rad:6px;--ff:"Noto Serif Devanagari",Georgia,serif}.st3 .p-banner{border-top:4px solid #d4af37;border-bottom:4px solid #d4af37;letter-spacing:1px}.st3 .p-sec h2{color:#f0d77a;border-color:#d4af37}.st3 .p-sec{color:#eee}.st3 .p-card{background:#fff;color:#222}.st3 .p-menu{background:#0d1626}.st3 .p-menu a{color:#f0d77a}.st3 .p-menu a{color:#f0d77a!important}.st3 .p-sec p,.st3 .p-sec div[style*="background:#fff"]{color:#222}.st3 .p-menu a.act{background:#d4af37;color:#14213d}
+/* style 4 हरित */
+.st4{--bg:#eef7ee;--rad:18px}.st4 .p-banner{clip-path:ellipse(75% 100% at 50% 0);padding:36px 12px 54px;margin-bottom:-18px}.st4 .p-menu{border-radius:30px;margin:0 3%}.st4 .p-menu a{border-radius:30px}
+/* style 5 सूर्योदय */
+.st5{--bg:#fff7ee;--rad:16px}.st5 .p-banner{background:linear-gradient(160deg,var(--c),#ffb347)!important;clip-path:polygon(0 0,100% 0,100% 82%,0 100%);padding:38px 12px 58px;margin-bottom:-26px;background-size:200% 200%;animation:grad 8s ease infinite}
+@keyframes grad{0%,100%{background-position:0 0}50%{background-position:100% 100%}}
+/* style 6 सागर */
+.st6{--bg:linear-gradient(180deg,#e6f6fb,#f6fcff);--rad:20px}.st6 .p-card{background:#ffffffcc;backdrop-filter:blur(6px);border:1px solid #fff}.st6 .p-banner{background:linear-gradient(120deg,var(--c),#2bb3c0)!important;border-radius:0 0 40px 40px}
+.st6 .p-menu{background:#ffffffcc;backdrop-filter:blur(8px)}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.p-banner:before,.p-banner:after,.p-banner h1,.p-banner p,.p-banner .tag{animation:none}}
+/* admin animations */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card{animation:fadeUp .5s both}.card:nth-of-type(2){animation-delay:.05s}.card:nth-of-type(3){animation-delay:.1s}.card:nth-of-type(4){animation-delay:.15s}
+#v1,#v2{animation:fadeUp .4s both}.btn{transition:transform .15s,box-shadow .15s}.btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px #0003}
+#gen{display:none;position:fixed;inset:0;background:#000a;z-index:50;align-items:center;justify-content:center;color:#fff;font-size:20px;flex-direction:column;gap:14px}
+#gen .sp{width:46px;height:46px;border:5px solid #fff4;border-top-color:#fff;border-radius:50%;animation:spin 0.8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+#login{position:fixed;inset:0;background:linear-gradient(135deg,#7a1f2b,#14213d);display:none;align-items:center;justify-content:center;z-index:100000;padding:16px}#login .box{background:#fff;border-radius:16px;padding:26px;max-width:340px;width:100%;box-shadow:0 10px 40px #0006;text-align:center}#login h2{margin:0 0 4px;color:#7a1f2b}#login input{margin:6px 0}#lmsg{color:#c62828;min-height:20px;font-size:14px}.noadm .back{display:none!important}</style></head><body><div id="login"><div class="box"><h2>संग्राम</h2><div style="color:#666;font-size:14px;margin-bottom:10px">Admin लॉगिन</div><input id="lu" placeholder="युजरनेम" autocomplete="username"><input id="lp" type="password" placeholder="पासवर्ड" autocomplete="current-password" onkeydown="if(event.keyCode==13)doLogin()"><div id="lmsg"></div><button class="btn" id="lbtn" onclick="doLogin()" style="width:100%">लॉगिन</button></div></div>
+
+<div id="admin">
+<div class="top"></div>
+<header class="app"><h1>संग्राम · GP पोर्टल जनरेटर</h1><button onclick="logout()" style="margin-left:auto;background:#0004;color:#fff;border:0;padding:6px 12px;border-radius:8px;cursor:pointer">लॉगआउट</button><small>Admin डेमो · फॉर्म भरा, GP चे पोर्टल आपोआप तयार</small></header>
+<div class="wrap">
+<div class="tabs"><button id="t1" class="on" onclick="tab(1)">नवीन GP जोडा</button><button id="t2" onclick="tab(2)">तयार पोर्टल्स</button></div>
+<div id="v1">
+<div class="card"><h3>१. ग्रामपंचायत माहिती</h3><div class="grid">
+<div><label>तालुका (पंचायत समिती) *</label><select id="tsel" onchange="pickT()"><option value="">-- निवडा --</option></select></div>
+<div><label>ग्रामपंचायत *</label><select id="gsel" onchange="pickG()"><option value="">-- आधी तालुका निवडा --</option></select></div>
+<div><label>LGD कोड</label><input id="lgd" placeholder="GP निवडल्यावर आपोआप / स्वतः लिहा"></div>
+<div><label>ग्रामपंचायतीचे नाव (मराठीत, हवे असल्यास बदला) *</label><input id="name" placeholder="उदा. पिंप्री काथरगाव"></div>
+<div><label>जिल्हा</label><input id="district" value="बुलढाणा"></div><input id="taluka" type="hidden">
+<div><label>स्थापना दिनांक</label><input id="est" type="date"></div><div><label>वार्ड संख्या</label><input id="wards" type="number"></div><div><label>बचत गट संख्या</label><input id="shg" type="number"></div>
+<div><label>पंचायत समिती ते GP अंतर (कि.मी.)</label><input id="dps" type="number"></div><div><label>जि.प. ते GP अंतर (कि.मी.)</label><input id="dzp" type="number"></div>
+<div><label>लोकसंख्या</label><input id="pop" type="number"></div><div><label>क्षेत्रफळ (हे.)</label><input id="area"></div>
+<div><label>कुटुंबे</label><input id="hh" type="number"></div><div><label>पुरुष</label><input id="male" type="number"></div><div><label>स्त्री</label><input id="female" type="number"></div></div></div>
+<div class="card"><h3>२. पदाधिकारी व कर्मचारी</h3><div class="grid">
+<div><label>सरपंच</label><input id="sarpanch"></div><div><label>उपसरपंच</label><input id="upsarpanch"></div>
+<div><label>ग्रामपंचायत अधिकारी</label><input id="gpo"></div><div><label>सदस्य (स्वल्पविरामाने)</label><input id="members" placeholder="नाव१, नाव२, नाव३"></div>
+<div><label>कर्मचारी (स्वल्पविरामाने)</label><input id="staff" placeholder="लिपिक, शिपाई"></div></div></div>
+<div class="card"><h3>३. संपर्क व परिचय</h3><div class="grid">
+<div><label>कार्यालय फोन</label><input id="phone"></div><div><label>ईमेल</label><input id="email"></div>
+<div><label>पत्ता</label><input id="addr"></div></div>
+<label style="margin-top:10px">गावाचा परिचय</label><textarea id="about"></textarea></div>
+<div class="card"><h3>३अ. आर्थिक, अंगणवाडी, पाणीपुरवठा</h3><div class="grid">
+<div><label>१५ वा वित्त आयोग (टाईड ग्रँट)</label><input id="fc_t" type="number"></div><div><label>१५ वा वित्त आयोग (अनटाईड ग्रँट)</label><input id="fc_u" type="number"></div>
+<div><label>ग्रामपंचायतीचे स्वतःचे उत्पन्न</label><input id="own" type="number"></div><div><label>इतर उत्पन्न</label><input id="oth" type="number"></div>
+<div><label>अंगणवाडी संख्या</label><input id="aw" type="number"></div><div><label>मुलांची संख्या</label><input id="awb" type="number"></div><div><label>मुलींची संख्या</label><input id="awg" type="number"></div>
+<div><label>कर मागणी (रु.)</label><input id="taxd" type="number"></div><div><label>नळधारक</label><input id="nal" type="number"></div><div><label>पाणीपट्टी (रु.)</label><input id="pp" type="number"></div><div><label>मिळकत संख्या</label><input id="mil" type="number"></div></div>
+<h4 style="margin:14px 0 6px">सुविधा (उपलब्ध असल्यास निवडा)</h4><div class="chk" id="amenchk"></div></div>
+<div class="card"><h3>४. सेवा व विभाग</h3><div class="chk" id="secs"></div>
+</div>
+<div class="card"><h3>५. अधिक माहिती (ज्यांची उपलब्ध असेल तेवढीच भरा)</h3><div id="lists"></div>
+<div class="grid" style="margin-top:10px"><div><label>Google Maps embed लिंक (नकाशा)</label><input id="mapurl" placeholder="https://www.google.com/maps/embed?pb=..."></div><div><label>UPI आयडी: सामान्य निधी (घरपट्टी, फी) (ऐच्छिक)</label><input id="upi" placeholder="gp@upi"></div><div><label>UPI आयडी: पाणीपुरवठा निधी (पाणीपट्टी) (ऐच्छिक)</label><input id="upi2" placeholder="gp-pani@upi"></div></div></div>
+<div class="card"><h3>५ब. मुख्यमंत्री समृद्ध पंचायतराज अभियान: या GP चे स्थानिक अपडेट</h3><label>(सर्व GP मध्ये अभियानाची सामान्य माहिती आपोआप येते. येथे फक्त या गावाची माहिती लिहा)</label><textarea id="abhupd"></textarea></div>
+<div class="card"><h3>६. शैली व थीम</h3><div class="grid"><div><label>शैली (प्रत्येक GP साठी वेगळी)</label><select id="sty"><option value="0">आपोआप (GP नुसार वेगळी)</option><option value="1">१ परंपरा</option><option value="2">२ आधुनिक</option><option value="3">३ राजेशाही</option><option value="4">४ हरित</option><option value="5">५ सूर्योदय</option><option value="6">६ सागर</option></select></div><div><label>थीम रंग</label><select id="color"></select></div><div><label>मुख्य शीर्षक (रिकामे ठेवल्यास शैलीनुसार)</label><input id="headline" placeholder="उदा. स्वागत आहे, आपल्या गावात"></div><div><label>घोषवाक्य</label><input id="tagline" placeholder="उदा. सेवा · पारदर्शकता · विकास"></div><div><label>बॅनर शैली</label><select id="bstyle"><option value="solid">साधा रंग</option><option value="grad">ग्रेडियंट</option><option value="tri">तिरंगा पट्टी</option></select></div></div></div>
+<button class="btn" onclick="make()">⚡ पोर्टल बनवा / अपडेट करा</button> <button class="btn alt" onclick="fillSample()">नमुना माहिती भरा</button>
+<span class="timer" id="tm"></span>
+</div>
+<div id="v2" style="display:none"><div class="card"><table id="list"></table></div></div>
+</div></div>
+<div id="gen"><div class="sp"></div><div id="gentxt">पोर्टल तयार होत आहे…</div></div><div id="portal"></div>
+<script>/* qrcode-generator (MIT), embedded so no data leaves the page */
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+</script>
+<script>
+const SECS=[["intro","परिचय"],["abh","समृद्ध पंचायतराज अभियान"],["notice","सूचना"],["people","पदाधिकारी"],["staff","कर्मचारी"],["wards","वार्ड माहिती"],["sabha","ग्रामसभा"],["services","नागरिक सेवा"],["schemes","योजना"],["works","विकास कामे"],["finance","आर्थिक माहिती"],["anganwadi","अंगणवाडी"],["water","पाणीपुरवठा"],["amen","सुविधा"],["tax","कर भरणा"],["dl","डाउनलोड्स"],["award","पुरस्कार"],["gallery","छायाचित्र दालन"],["grievance","तक्रार नोंद"],["emer","आपत्कालीन संपर्क"],["map","नकाशा"],["contact","संपर्क"]];
+const $=id=>document.getElementById(id);
+const AMEN=["पाणीपुरवठा","विद्युत पुरवठा","आरोग्य सुविधा केंद्र","पशुवैद्यकीय सुविधा","रस्ते व गटारे","शौचालय सुविधा","प्राथमिक शाळा","माध्यमिक शाळा","पोस्ट ऑफिस","बँक सुविधा","आठवडी बाजार","पोलीस चौकी","वाचनालय","पेट्रोल पंप","दूरध्वनी सुविधा","दूध संकलन केंद्र","औद्योगिक क्षेत्र","खाजगी वैद्यकीय सुविधा","घनकचरा व्यवस्थापन","पाणीपुरवठा योजना","धरण","नदी प्रवाह"];
+
+$("amenchk").innerHTML=AMEN.map(a=>`<label><input type="checkbox" value="${a}"> ${a}</label>`).join("");
+$("secs").innerHTML=SECS.map(s=>`<label><input type="checkbox" value="${s[0]}" checked> ${s[1]}</label>`).join("");
+const store=()=>JSON.parse(localStorage.getItem("sangramGP")||"{}");
+const save=o=>localStorage.setItem("sangramGP",JSON.stringify(o));
+const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const slug=s=>s.trim().toLowerCase().replace(/\s+/g,"-");
+const split=s=>(s||"").split(",").map(x=>x.trim()).filter(Boolean);
+const ROSTER={"Buldana":[["Ajispur","172495","1281"],["Ambhoda","172496","2950"],["Bhadgaon","172497","2223"],["Bhadola","172498","4433"],["Birsingpur","172499","1591"],["Borkhed","172500","2176"],["Candol","172501","9082"],["Chautha","172503","1678"],["Chikhla","172502","1187"],["Dahid Bk","172504","2953"],["Dahid Kh","172505","1783"],["Datpur","172506","726"],["Deopur","172507","1679"],["Deulghat","172508","13805"],["Dhad","172509","14513"],["Dhalsavngi","172510","3083"],["Dhamangaon","172511","2428"],["Domarul","172512","2367"],["Dongarkhandala","172513","6287"],["Dudha","172514","1767"],["Ghatnandra","172515","2344"],["Girda","172516","1996"],["Gummi","172517","2845"],["Hatedi Bk","172518","2666"],["Hatedi Kh","172519","1056"],["Irla","172520","1099"],["Jamb","172521","2627"],["Jamthi","172522","2465"],["Januna","172523","1741"],["Kesapur","172524","1932"],["Khupgaon","172525","1165"],["Kolwad","172526","4796"],["Kulmkhed","172527","1473"],["Kunbelfal","172528","1430"],["Madh","172529","2134"],["Malwandi","172532","1943"],["Malwihir","172531","1936"],["Masarul","172533","4553"],["Matla","172534","1519"],["Mhasla Bk","172530","3627"],["Mondhala","172535","1593"],["Nandrakoli","172536","4437"],["Padali","172537","2376"],["Palskhed Bhat","172538","1148"],["Palskhed Nago","172539","1373"],["Pangri","172541","2677"],["Pimpalgaon S","172540","5592"],["Raipur","172542","7325"],["Ruikhed Maimba","172544","3175"],["Ruikhed Tekale","172543","3092"],["Sagwan","172545","11338"],["Sakhli Kh","172547","1361"],["Sao","172548","2550"],["Satgaon Mha","172549","2811"],["Sawali","172551","1547"],["Sawla","172550","14109"],["Sindkhed","172553","824"],["Sirpur","172552","4232"],["Soyegaon","172554","1682"],["Tandulwadi","172555","2043"],["Tradkhed","172556","2102"],["Umala","172557","714"],["Warud","172558","2362"],["Warwand","172559","4392"],["Yelgaon","172560","4901"]],"Chikhli":[["Ambashi","172561","2105"],["Amdapur","172562","12769"],["Amkhed","172563","1518"],["Amona","172564","1907"],["Ancharwadi","172565","2956"],["Andhai","172566","958"],["Antri Khedekar","172567","2963"],["Antri Koli","172568","1980"],["Asola Prkherda","172569","1595"],["Berala","172570","1395"],["Bhalgaon","172571","2236"],["Bhankhed","172572","2536"],["Bharosa","172573","3478"],["Bhogawati","172574","3535"],["Bhokar","172575","2174"],["Bhorsa","172576","1854"],["Borgaon Kakade","172577","2192"],["Borgaonwasu","172578","891"],["Bramhapuri","172579","2312"],["Chandanpur","172580","1187"],["Chandhaiprchikhli","172581","1909"],["Dahigaon","172582","1985"],["Dasala","172583","1068"],["Deulgaondhangar","172584","3605"],["Dhanori","172585","2038"],["Dhodap","172586","2054"],["Dhotra Bhangoji","172587","2581"],["Dhotra Naik","172588","2477"],["Diwathana","172589","1497"],["Dongargaon","172591","777"],["Dongar Shewali","172590","3565"],["Eklara","172592","3448"],["Gangalgaon","172593","2808"],["Godri","172594","2788"],["Gunjala","172678","835"],["Harni","172595","1936"],["Hatni","172596","1636"],["Isoli","172597","5243"],["Isrul","172598","2453"],["Karankhed","172599","1705"],["Karatwadi","172600","1447"],["Karwand","172601","4013"],["Katoda","172602","1686"],["Kavhala","172603","3375"],["Kawathal","172604","1066"],["Kelwad","172605","3269"],["Khairav","172606","1936"],["Khandala Makardhwaj","172607","2416"],["Khor","172608","1313"],["Kinhi Naik","172609","2066"],["Kinhi Sawadat","172610","1497"],["Kinhola","172611","4479"],["Kolara","172612","3088"],["Konad","172613","938"],["Mahimal","172614","812"],["Malgani","172615","1250"],["Malgi","172616","1125"],["Malshemba","172617","1350"],["Mangrul Nawghare","172619","4898"],["Mangrul Pr Kherda","172618","1985"],["Manubai","172682","900"],["Mera Bk","172620","5887"],["Mera Kh","172621","3721"],["Misalwadi","172622","1015"],["Mohadari","172623","2561"],["Mungsari","172624","719"],["Muradpur","172625","956"],["Naigaon Bk","172626","1608"],["Naigaon Khurd","265781","822"],["Palaskhed Daulat","172627","1672"],["Pandhardeo","172628","1222"],["Patoda","172629","977"],["Peth","172630","2316"],["Pimparkhedpramdapur","172631","2768"],["Ranantri","172632","828"],["Rohada","172633","1630"],["Sakegaon","172634","1481"],["Satgaon Bhusari","172635","2534"],["Sawangi Gawali","172637","1100"],["Sawargaondukare","172638","2497"],["Sawna","172636","5452"],["Shelgaon Atol","172639","3735"],["Shelgaon Jahangir","172640","2001"],["Shelodi","172641","1412"],["Shelsur","172642","2057"],["Shelud","172643","3910"],["Shindi Harali","172644","931"],["Somthana","172645","1055"],["Sonewadi","172646","1454"],["Takarkhed Helga","172647","2365"],["Takarkhedmuslim Pramdapur","172648","1833"],["Telhara","172649","1314"],["Toranwada","172650","1357"],["Undri","172651","7129"],["Utrada","172652","1097"],["Vairagad","172653","2401"],["Vasantnagar","305352","894"],["Walti","172654","1970"],["Warkhed","172655","1393"],["Yewata","172656","2030"]],"D. Raja":[["Aland","172657","1476"],["Ambhora","172658","1833"],["Andhera","172659","5703"],["Asola Jahagir","172660","1780"],["Baigaon Bk","172661","1435"],["Baigaon Kh","172662","1557"],["Bhiogaon Bk","172663","2676"],["Borkhedi Bawara","172664","1647"],["Chinchkhed","172665","1387"],["Chincholi Burkul","172666","1427"],["Dagadwadi","172667","1332"],["Deulgaon Mahi","172668","10127"],["Dhotra Nandai","172669","1847"],["Digras Bk","172670","2503"],["Dodra","172671","1530"],["Gargundi","172672","859"],["Garkhed","172673","1207"],["Giroli Bk","172674","2449"],["Giroli Kh","172675","1486"],["Golegaon","172676","1117"],["Gondhankhed","172677","1027"],["Jawalkhed","172679","2030"],["Khalyal Gawhan","172680","2478"],["Mandapgaon","172681","1334"],["Mehuna Raja","172683","2537"],["Mendgaon","172684","1914"],["Nagangaon","172685","1221"],["Narayankhed","172686","1133"],["Nimgaon Guru","172687","1485"],["Padali Shinde","172688","1886"],["Palaskhed Zalta","172689","1052"],["Pangri","172690","2281"],["Pimpalgaon Bk","172691","1573"],["Pimpalgaon Chila","172692","2612"],["Pimpri Andhale","172693","1860"],["Rohana","172694","1093"],["Saramba","172697","1840"],["Sawangi Tekale","172698","1236"],["Sawkhed Bhoi","172695","2903"],["Sawkhed Nagre","172696","1447"],["Shiwani Armal","172699","1760"],["Singaon Jahagir","172700","4027"],["Sura","172701","1016"],["Takarkhed Bhagile","172702","1411"],["Takarkhed Wayal","172703","881"],["Tuljapur","172704","1749"],["Umbarkhed","172705","1459"],["Waki Bk","172706","1900"]],"Jalgaonjamod":[["Adol Bk","172707","2419"],["Akola Kd","172708","1427"],["Asalgaon","172709","11217"],["Bhendwad Bk","172710","2552"],["Bhendwad Kd","172711","1146"],["Bhingara","172712","1780"],["Borala Bk","172713","1049"],["Chalthana Kh","305353","2637"],["Chawara","172715","1191"],["Dadulgaon","172716","1516"],["Dhanora","172717","3613"],["Gadegaon Bk","172718","1468"],["Gadegaon Kd","172719","1574"],["Golegaon Bk","172720","515"],["Golegaon Kd","172721","682"],["Hingne Balapur","172722","958"],["Jamod","172723","13784"],["Kajegaon","172724","2322"],["Khandvi","172725","1828"],["Kherda Bk","172726","3540"],["Kherda Kd","172727","1899"],["Kurangad Bk","172728","952"],["Kurangad Kd","172729","1259"],["Kuwardeo","172730","1439"],["Madakhed Bk","172731","1619"],["Madakhed Kd","172732","805"],["Mahuli","172733","594"],["Managaon","172735","888"],["Mandwa","172734","1171"],["Nimbhora Bk","172736","1799"],["Palashkhed","172737","624"],["Palshi Supo","172738","4657"],["Palshi Vaidhya","172739","1091"],["Pimpalgaon Kale","172740","11409"],["Pimpri Khodri","172741","890"],["Rasulpur","172742","2274"],["Satali","172743","1126"],["Sawargaon","172744","2175"],["Sulaj","172745","1366"],["Sungaon","172746","7632"],["Takli Paraskar","172747","990"],["Tiwadi Ajampur","172748","1309"],["Umapur","172749","4261"],["Wadgaon Gad","172750","5703"],["Wadgaon Patan","172751","1689"],["Wadshingi","172752","3424"],["Wayal Nimkhedi","305212","2212"],["Zadegaon","172753","1209"]],"Khamgaon":[["Adgaon","172754","2446"],["Ambetakli","172755","2206"],["Ambikapur","172756","1975"],["Antraj","172757","3610"],["Asa","172758","1424"],["Atali","172759","4341"],["Awar","172760","2624"],["Bhalegaon","172761","2747"],["Bhandari","172762","1992"],["Bori","172763","1689"],["Borjwala","172764","1796"],["Botha-Kazi","172765","2768"],["Chinchpur","172766","3012"],["Chitoda","172767","1579"],["Dadham","172768","1591"],["Dhorapgaon","172769","2572"],["Diwathana","172770","871"],["Dnyangangapur","172771","815"],["Ganeshpur","172772","2521"],["Garadgaon","172773","2082"],["Gawandhala","172774","2024"],["Ghanegaon","172775","1584"],["Gharod","172776","2248"],["Ghatpuri","172777","7689"],["Gondhanpur","172778","3392"],["Higna Karegaon","172779","2652"],["Hiwara Bk","172780","1748"],["Hiwarkhd","172781","1649"],["Hiwarkhed","172782","3050"],["Jaipur Lande","172783","1733"],["Jalka Bhadeng","172785","2678"],["Jalka Teli","172786","1149"],["Januna","172787","2830"],["Jayramgad","172784","842"],["Kadamapur","172788","2207"],["Kalegaon","172789","2325"],["Kanchanpur","172790","2035"],["Kanzara","172791","3432"],["Karegaon Bk","172792","1250"],["Kawadgaon","172794","1314"],["Khamgaon (R)","273768","2830"],["Kholkhed","172793","1438"],["Khutpuri","172795","792"],["Kinhi Manadeo","172796","1648"],["Kolori","172797","1383"],["Konti","172798","1103"],["Kumbephal","172799","2777"],["Lakhanwada Kd","172801","1191"],["Lanjud","173251","3050"],["Lankhanwada Bk","172800","7597"],["Lokhanda","172802","1725"],["Lonigurao","172803","1472"],["Makta","172804","1452"],["Mandka","172805","1659"],["Matergaon","172806","1473"],["Nagapur","172807","1086"],["Naidevi","172808","1291"],["Nandri","172809","1796"],["Nilegaon","172810","322"],["Nimkawala","172811","1522"],["Nipana","172812","2122"],["Nirod","172813","1532"],["Pala","172814","1432"],["Palashi Bk","172815","3343"],["Palashi Kd","172816","1134"],["Pantonda","172818","903"],["Parkhed","172817","2546"],["Pimpalgaon Raja","172820","15653"],["Pimprala","172819","977"],["Pimpri Deshmukh","173263","2589"],["Pimpri Dhangar","172821","326"],["Pimprigawali","172822","2584"],["Pimrpi Korade","172823","1300"],["Poraj","172824","1239"],["Rahud","172825","1476"],["Ramnagar","172826","1169"],["Rohana","172827","2413"],["Sahapur","172829","2943"],["Sajanpuri","172828","4446"],["Sambhapur","173265","2388"],["Shelodi","172830","1603"],["Shirajgaon Deshmukh","172832","2890"],["Shirala","172831","1388"],["Shirla Nemane","172833","3327"],["Sujatpur","173268","1867"],["Sutala Bk","172834","7794"],["Sutala Kd","172835","5092"],["Takli","172836","1040"],["Tembhurna","172837","3528"],["Umara Atali","172838","1357"],["Vihigaon","172840","1254"],["Wadaji","172841","494"],["Wadi","257990","3766"],["Wakad","172842","1143"],["Warana","172839","1916"],["Wazar","172843","1982"],["Zodaga","172844","2679"]],"Lonar":[["Ajispur","172845","1991"],["Anjani Kd","172846","3032"],["Ardav","172847","1065"],["Bagulkhed","172848","1130"],["Bhanapur","172849","798"],["Bhumrala","172850","2077"],["Bibi","172851","4986"],["Bibkhed","172852","1527"],["Bramhan Chikana","172853","1329"],["Chikhala","172854","2198"],["Chincholi Sangle","172856","1720"],["Chorpangra","172855","1922"],["Dabha","172857","1736"],["Deulgaon Kundpal","172858","2321"],["Deulgaon Waysa","172859","1732"],["Dhad","172860","1732"],["Dhaifal","305349","1300"],["Dhanora","172861","1545"],["Gandhari","172863","1936"],["Gaykhed","172862","1422"],["Gotra","172864","1244"],["Gundha","172865","1971"],["Gunjkhed","172866","1457"],["Hatta","172867","1168"],["Hirdav","172868","2795"],["Hiwarakhand","172869","876"],["Jambul","172870","1987"],["Karegaon","172871","1363"],["Khalegaon","172872","2810"],["Khurampur","172873","2595"],["Kingaon Jattu","172874","5169"],["Kinhi","298901","1124"],["Koyali","172875","2109"],["Mahar Chikana","172876","1165"],["Mandwa","172877","2430"],["Matmal","172878","955"],["Mohatkhed","172879","1463"],["Nandra","172880","1537"],["Pahur","172881","1086"],["Palsakhed","172882","1478"],["Pangra Dole","172883","2796"],["Parda Pr Lonar","172884","1590"],["Pardi Pr Mehkar","172885","1933"],["Pimpri Khandare","172887","1185"],["Raigaon","172888","1805"],["Saraswati","172889","1737"],["Sawargaon Mundhe","172890","2807"],["Sawargaon Teli","172891","1245"],["Shara","172892","3182"],["Shivani Pisa","172893","2036"],["Somthana","172894","2192"],["Sonuna","172895","1411"],["Sultanpur","172896","8688"],["Tambola","172897","2339"],["Titavi","172898","2359"],["Wadagaon Tejen","172899","2457"],["Wadhav","172900","3344"],["Wazar","172901","2136"],["Weni","172902","3363"],["Yevti","172903","1769"]],"Malkapur":[["Aland","172904","1279"],["Anurabad","172905","1305"],["Bahapura","172906","2050"],["Belad","172907","2799"],["Bhadgani","172908","2868"],["Bhalegaon","172909","2391"],["Bhangura","172910","976"],["Chikhali","172911","903"],["Dasarkhed","172912","1495"],["Datala","172913","7256"],["Deodhaba","172914","3919"],["Dharangaon","172915","3757"],["Dudhalgaon Bk","172916","1796"],["Dudhalgaon Kd","172917","986"],["Ghirni Pc","172918","3102"],["Gorad","172919","362"],["Harankhed","172920","1686"],["Harsoda","172921","2157"],["Hingna Kazi","172922","1608"],["Jambhuldhaba","172923","2507"],["Kalegaon","173130","726"],["Khamkhed","172924","1243"],["Kund Bk","172925","1454"],["Kund Kd","172926","1555"],["Lasura","172927","1334"],["Lonwadi","172928","1678"],["Makner","172930","1396"],["Malkapur Gramin","276387","11117"],["Mhaiswadi","172929","2147"],["Morkhed Bk","172931","1440"],["Narwel","172932","4162"],["Nimbari","172933","1071"],["Nimkhed","172934","1275"],["Panhera","172935","1335"],["Pimpalkhuta Bk","172936","1134"],["Pimpalkhuta, Mahadeo","172937","1008"],["Shiradhon","172938","1066"],["Talaswada","172939","1549"],["Tandulwadi","172940","1304"],["Tighra","172941","751"],["Umali","172942","4373"],["Viwara","172949","1686"],["Wadji","172943","1544"],["Wadoda","172944","3560"],["Waghola","172945","2454"],["Waghud","172946","2356"],["Wakodi","172947","5315"],["Warkhed","172948","3073"],["Zodga","172950","2486"]],"Mehkar":[["Akola","172951","1982"],["Andhrud","172952","1918"],["Anjani Bk","172953","5543"],["Antri De","172954","2727"],["Aregaon","172955","2873"],["Babhulkhed","172956","1796"],["Badnapur","172957","803"],["Barhai","172958","1624"],["Bartala","172959","1971"],["Belgaon","172960","3471"],["Bhalegaon","172961","1657"],["Bhosa","172962","2049"],["Bori","172963","2608"],["Botha","172964","1939"],["Bramhapuri","172965","2024"],["Chaigaon","172966","2539"],["Chincholi Bore","172967","1504"],["Dadulgavhan","172968","1155"],["Deulgaon Mali","172969","4996"],["Deulgaon Sak","172970","5532"],["Dongaon","172971","18507"],["Drugbori","172972","1193"],["Dudha","172973","1921"],["Faijalapur","172974","1257"],["Gajarkhed","172975","928"],["Ganpur","172976","1108"],["Ghatbori","172977","6113"],["Ghatnandra","172978","1054"],["Ghuti","172979","1829"],["Gohogaon","172980","2959"],["Gomedhar","172981","1187"],["Hiwara Kd","172982","4055"],["Hiwara Sable","172983","2301"],["Hiwarkhed","172984","1199"],["Janephal","172985","8470"],["Januna","172986","1656"],["Jawala","172987","1254"],["Kalambeshwar","172988","4917"],["Kalapvihir","172989","1525"],["Kalyana","172990","2067"],["Kambarkhed","172991","1386"],["Kanka Bk","172992","1539"],["Kasarkhed","172993","989"],["Khandala","172994","2480"],["Lavhala","172996","1260"],["Lawana","172995","1167"],["Loni","172997","1778"],["Lonigawali","172998","4497"],["Loni Kale","172999","1966"],["Madani","173000","2469"],["Malegaon","173001","1604"],["Mandava S Dongar","173003","1356"],["Mandva Forest","173002","551"],["Miskinwadi","173005","1101"],["Mohana Bk","173006","1334"],["Mohana Kd","173007","1091"],["Mola","173008","2056"],["Moli","173009","1024"],["Mundephal","173010","1683"],["Nagapur","173011","1273"],["Naigaon Datt","173012","2505"],["Naigaon De","173013","1634"],["Palshi","173004","1255"],["Pangarkhed","173014","1851"],["Parda","173015","1465"],["Parkhed","173017","1508"],["Partapur","173016","1963"],["Pentakali","173018","1257"],["Pimpalgaon Unda","173019","1607"],["Pimprimali","173020","2781"],["Rajgad","305351","873"],["Sabra","173021","1082"],["Sarangpur","173023","1639"],["Sarshiv","173024","989"],["Savatra","173026","1894"],["Sawangivir","173025","2120"],["Shahapur","173027","1037"],["Shelgaon Desh","173028","4690"],["Shelgaon Kak","173029","659"],["Shendala","173030","2602"],["Shivaji Nagar","173031","1263"],["Sonargavhan","173032","1873"],["Sonati","173022","3335"],["Sukali","173033","1592"],["Tharbardapur","173034","1374"],["Ukali","173035","3434"],["Umra","173036","1079"],["Usran","173037","1657"],["Uti","173038","2898"],["Vishwai","173039","3656"],["Vitthalwadi","237252","1804"],["Vive Nagar","173040","3726"],["Wadali","173042","1944"],["Wadgaon Mali","173041","2066"],["Wagdev","173043","542"],["Wardada","173045","1217"],["Wardadiwairal","173046","1410"],["Warud","173047","1762"],["Warwand","173044","2210"]],"Motala":[["Advihir","173048","1931"],["Antri","173049","1975"],["Awaha Yunuspur","173050","1623"],["Bamannda","173051","2364"],["Borakhedi","173052","4587"],["Chawarda","173053","1900"],["Dabha","173055","2248"],["Dabhadi","173056","1697"],["Dahigaon","173110","1654"],["Dhamangaon-Desh","173058","2599"],["Dhamangoan Badhe","173057","11335"],["Didola Kd.","173059","2232"],["Ghussar Bk","173060","1210"],["Giroli","305354","1125"],["Gotmara","173061","1709"],["Gulbheli","173062","1556"],["Ibrahimpur","173063","1531"],["Jahagirpur","173064","1561"],["Jaipur","173065","2872"],["Kabarkhed","173066","1839"],["Kalegaon","173106","2327"],["Khamkhed","173067","1344"],["Kharbadi","173068","2559"],["Khedi","173069","1035"],["Kinhola","173070","1420"],["Kohli Gawali","237253","1373"],["Kolhi Golar","173071","1577"],["Korhala","173072","2615"],["Kothali","173073","5544"],["Kurha","173074","1818"],["Lapali","173075","1188"],["Liha Bk","173076","2637"],["Mahalungi Jahagir","173077","1897"],["Malegaon","173079","1866"],["Markodi","173078","2632"],["Mohegaon","173080","3023"],["Murti","173082","1131"],["Nipana","173083","1130"],["Parada","173085","2516"],["Penhera","173084","2726"],["Pimpalgaon-Devi","173086","1794"],["Pimpalgoan Nath","173087","2724"],["Pimpri Gawli","173088","3371"],["Pophali","173089","2502"],["Rajur","173091","4255"],["Ridhora","173090","2124"],["Ridhora Kd","173092","1889"],["Rohinkhed","173093","8618"],["Sanglad","173054","1861"],["Sarlola - Pir","173095","1446"],["Sarola Maroti","173094","2744"],["Sawargaon Jr","173096","1233"],["Shelapur Bk","173097","2864"],["Shelapur Kd","173098","1982"],["Shelgoan-Bazar","173099","1644"],["Shirwa","173100","2440"],["Sindhkhed","173101","2174"],["Takli Ghadekar","173102","893"],["Takli Waghjal","173103","1646"],["Talkhed","173104","3150"],["Talni","173105","3432"],["Taroda","173107","4512"],["Tembhi","173108","565"],["Ubalkhed","173109","1368"],["Wadgaon","173111","1542"],["Warud","173112","1572"]],"Nandura":[["Alampur","173113","3310"],["Amboda","173227","2165"],["Awadha Bk","173114","1428"],["Belad","173115","1174"],["Belura","173116","967"],["Bhisinga","173117","1074"],["Bhota","173231","1350"],["Chandur Biswa","173118","7860"],["Dadgaon","173234","1120"],["Dahigaon","173119","1828"],["Dahiwadi","173120","2472"],["Dhanora Bk","173122","1222"],["Dhanora V","173121","1450"],["Dighi","173123","2277"],["Fuli","173124","2519"],["Hingana Bhota","173240","1648"],["Hingane Gavhad","173125","1474"],["Isabpur","173126","727"],["Isarkhed","173127","1099"],["Jawala Bazar","173128","1300"],["Jigaon","173129","2116"],["Kati","173131","1909"],["Khadatgaon","173132","1432"],["Khaira","173133","1967"],["Khumgaon","173134","2017"],["Kokalwadi","173135","606"],["Lonwadi","173136","1493"],["Mahalungi","173137","1870"],["Malegaon","173138","2062"],["Mamulwadi","173139","1984"],["Matoda","173140","1276"],["Mendhali","173141","1375"],["Mominabad","173142","1431"],["Muramba","173143","1740"],["Narkhed","173145","2264"],["Naygaon","173144","1443"],["Nimgaon","173146","9141"],["Palsoda","173147","1770"],["Patonda","173148","1505"],["Pimpalkhuta Dhande","173149","1279"],["Pimpalkhuta Kd","173150","507"],["Pimpri Adhav","173151","1029"],["Potali","173152","2028"],["Rampur","173153","907"],["Rasulpur","173154","1804"],["Savargaon Nehu","173155","1337"],["Shelgaon Mukund","173156","2221"],["Shemba Bk","173157","2691"],["Shemba Kd","173158","870"],["Sirsodi","173159","1307"],["Takali Watpal","173160","2673"],["Takarkhed","173161","3655"],["Tandulwadi Bk","173162","1175"],["Tarwadi","173163","2936"],["Tikodi","173164","1655"],["Vadi","173165","958"],["Vitali","173166","1112"],["Wadali","173168","1616"],["Wadgaon Dighi","173169","1392"],["Wadi","173167","2263"],["Wadner Bholji","173170","11410"],["Walti Bk","173171","1169"],["Wasadi Bk","173172","2306"],["Wasadi Kd","173277","971"],["Yerali","173173","2138"]],"Sangrampur":[["Akola Bk","173175","1710"],["Alewadi","173176","4346"],["Awar","173174","1133"],["Bawanbir","173177","6404"],["Bhon","173178","1194"],["Bodkha","173179","2323"],["Changefal","173180","3232"],["Chondi","173181","1360"],["Dhamangaon","173182","1752"],["Durga Daitya","173183","1099"],["Eklara","173184","2891"],["Jastgaon","173185","929"],["Kakanwada Bk","173186","1904"],["Kakanwada Kd","173187","1097"],["Kakoda","173188","741"],["Kalamkhed","173189","768"],["Karmoda","173190","3090"],["Katel","173191","926"],["Kawathal","173192","3746"],["Khiroda","173193","1170"],["Kodri","173194","1342"],["Kolad","173195","1462"],["Ladanpur","173196","3590"],["Manardi","173197","1130"],["Marod","173198","1791"],["Nirod","173199","1068"],["Palshi","173200","3489"],["Palsoda","173201","1487"],["Paturda Kd","173203","1710"],["Pesoda","173204","1742"],["Pimpri Adgaon","173205","1503"],["Pimpri Khathargaon","173206","1170"],["Ringanwadi","173207","1218"],["Rudhana","173208","2232"],["Sagoda","173209","2704"],["Sawali","173211","753"],["Saykhed","173212","2641"],["Sonala","173213","15135"],["Takli Panchagaon","173214","1221"],["Tamgaon","173215","1279"],["Tunki Bk","173216","5878"],["Ukali Bk","173217","1308"],["Umara G P","173218","1731"],["Wadgaon Wan","173219","1532"],["Wakana","173220","1678"],["Wankhed","173221","6026"],["Warwat Bakal","173223","5735"],["Warwat Khanderao","173222","1479"],["Wasadi","173224","4457"]],"Shegaon":[["Adsul","173225","1412"],["Alasna","173226","2887"],["Belura","173228","987"],["Bhastan","173229","1317"],["Bhongaon","173230","2763"],["Chinchkhed","173233","958"],["Chncholi Karfarma","173232","3697"],["Dolarkhed","173235","1787"],["Gaigaon Bk","173236","2618"],["Gaulkhed","173237","1497"],["Gavan","173238","1444"],["Golegaon Bk","173239","700"],["Grampanchayat Matargaon Bk","289547","7910"],["Higna Vaijnath","173241","1450"],["Jalamb","173242","5674"],["Janori","173243","2190"],["Jawala Bk","173244","3213"],["Jawala Palaskhed","173245","2626"],["Kalkhed","173246","1338"],["Kathora","173247","1114"],["Khatkhed","173248","1216"],["Kherda","173249","1608"],["Kurkhed","173250","1244"],["Lasura Kd","173252","1941"],["Manasgaon","173254","1740"],["Maschindrakhed","173253","879"],["Matergaon Kd","173256","1204"],["Morgaon Digras","173257","1106"],["Padsul","173259","873"],["Pahurjira","173260","5613"],["Pahurpurna","173261","1473"],["Palodi","173262","1339"],["Sagoda","173264","1503"],["Sangwa","173266","771"],["Shrajgaon Nile","173267","2416"],["Shrikshetra Nagzari","173258","1474"],["Takli Dharao","173269","1148"],["Takli Viro","173270","2391"],["Taroda Tarodi","173272","1320"],["Tintrao","173273","1931"],["Tivan Kd","173274","808"],["Troda Kasba","173271","1481"],["Warkhed Bk","173275","2160"],["Warud","173276","893"],["Yeulkhed","173278","955"],["Zadegaon","173279","1316"]],"Sindkhedraja":[["Adgaon Raja","173280","1765"],["Ambewadi","173281","727"],["Anchali","173282","1834"],["Balsamudra","173283","1352"],["Bhandari","173284","908"],["Bhosa","173285","1492"],["Changefal","173286","3716"],["Chincholi Jahagir","173287","1300"],["Daregaon","173288","2650"],["Dattapur","173289","1453"],["Dawargaon","173290","976"],["Deulgaon Kol","173291","2878"],["Dewkhed","173292","1387"],["Dhandarwadi","173293","1347"],["Dhanora","173294","2823"],["Dhorvi","173295","1124"],["Dusirbid","173296","8553"],["Garkhed","173297","986"],["Goregaon","237254","1461"],["Gunj","173298","2121"],["Hanwathkhed","237256","1084"],["Hanwatkhed","173299","512"],["Hiwaragadling","173302","1214"],["Hiwarkhed","173301","1792"],["Jagdari","173303","1265"],["Jalgaon","173304","1418"],["Jambhora","173305","2812"],["Jaulka","173306","1326"],["Kandari","173307","607"],["Keshaoshivani","173308","2658"],["Khairav","173309","2131"],["Khamgaon","173310","1592"],["Kingaon Raja","173311","4789"],["Konati","173312","840"],["Kumbefal","173313","1513"],["Linga","237255","1439"],["Maharkhed","173314","1169"],["Malkapurpangra","173315","5903"],["Mohadi","173316","1466"],["Naiknagar","173317","409"],["Nasirabad","276384","1164"],["Nimgaon Wayal","173318","1164"],["Palaskhed Chakka","173319","1155"],["Pangari Ugale","173320","1663"],["Pimpalgaon Kuda","173323","1698"],["Pimpalgaon Lendi","173321","1802"],["Pimpalgaon Sonara","173322","1334"],["Pimpalkhuta","173324","1542"],["Pimperkhed Bk","173325","1123"],["Pophal Shivani","173326","757"],["Raheri Bk","173327","2787"],["Rajegaon","173328","1939"],["Ratali","173329","1239"],["Rumhana","173330","1177"],["Sakharkherda","173331","14719"],["Sathegaon","173333","1501"],["Sawadad","173335","2504"],["Sawargaon Mal","173334","1119"],["Sawkhed Tejan","173332","2659"],["Sayala","173336","1266"],["Shendurjan","173337","5484"],["Shindi","173338","2424"],["Shivani Taka","173339","1934"],["Sonoshi","173340","3257"],["Soyandeo","173341","2211"],["Sulajgaon","173342","1140"],["Tadhegaon","173343","1129"],["Tadshivani","173344","1794"],["Tandulwadi","173345","1073"],["Umangaon","173346","540"],["Umrad","173347","2513"],["Vasant Nagar","173348","1234"],["Vizora","173349","1489"],["Wadali","173350","1058"],["Waghajai","173351","891"],["Waghala","173300","1974"],["Waghora","173352","950"],["Wardadi Bk","173353","3005"],["Warudi","173354","1162"],["Zotinga","173355","3503"]]};
+function initRoster(){const t=$("tsel");Object.keys(ROSTER).sort().forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=k+" ("+ROSTER[k].length+")";t.appendChild(o)})}
+function pickT(){const k=$("tsel").value,g=$("gsel");g.innerHTML='<option value="">-- निवडा --</option>';$("taluka").value=k;if(!k)return;ROSTER[k].slice().sort((a,b)=>a[0].localeCompare(b[0])).forEach((x,i)=>{const o=document.createElement("option");o.value=x[1];o.textContent=x[0]+" ("+x[1]+")";g.appendChild(o)})}
+function pickG(){const k=$("tsel").value,l=$("gsel").value;const x=(ROSTER[k]||[]).find(y=>y[1]==l);if(!x)return;$("lgd").value=x[1];$("name").value=x[0];$("pop").value=x[2]}
+[["Buldana","Sakhli Bk","172546"],["Jalgaonjamod","Borala Kd","172714"],["Lonar","Pimpalner","172886"],["Sangrampur","Paturda Bk","173202"]].forEach(x=>ROSTER[x[0]].push([x[1],x[2],""]));
+initRoster();
+
+const LISTS={ward:["वार्ड क्र.","सदस्य","लोकसंख्या"],notice:["तारीख","विषय","तपशील"],sabha:["तारीख","प्रकार","विषय / ठराव"],scheme:["योजना","लाभार्थी संख्या","स्थिती"],works:["काम","रक्कम (रु.)","स्थिती"],dl:["नाव","लिंक (URL)"],emer:["नाव / कार्यालय","फोन"],award:["पुरस्कार","वर्ष"],photo:["फोटो लिंक (URL)","शीर्षक (ऐच्छिक)","वर्णन (ऐच्छिक)"]};
+const LT={ward:"वार्डनिहाय माहिती",notice:"सूचना / जाहीर प्रकटन",sabha:"ग्रामसभा / मासिक सभा",scheme:"राबवलेल्या योजना",works:"विकास कामे",dl:"डाउनलोड्स (अर्ज / नमुने)",emer:"आपत्कालीन संपर्क",award:"पुरस्कार व यश",photo:"छायाचित्र दालन (फोटो स्लायडर)"};
+const COLORS=[["#7a1f2b","मरून"],["#0b5aa6","निळा"],["#138808","हिरवा"],["#c25b00","केशरी"],["#5b2a86","जांभळा"],["#00796b","टील"],["#37474f","स्लेट"],["#ad1457","गुलाबी"]];
+$("color").innerHTML='<option value="">शैलीप्रमाणे</option>'+COLORS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join("");
+$("lists").innerHTML=Object.keys(LISTS).map(k=>`<div style="margin-bottom:12px"><b>${LT[k]}</b> <button type="button" class="btn alt" style="padding:3px 12px;font-size:13px" onclick="addRow('${k}')">+ ओळ</button>${k==="photo"?' <label class="btn alt" style="padding:3px 12px;font-size:13px;display:inline-block;cursor:pointer">📷 फोटो निवडा<input type="file" accept="image/*" multiple style="display:none" onchange="pickPhotos(this)"></label> <small style="color:#777">फोटो आपोआप लहान होतात (~300KB). फोटो Google Drive मध्ये सेव्ह होतात आणि सर्व visitors ना दिसतात (anyone with link). खाजगी फोटो टाकू नका. जास्तीत जास्त 20.</small>':""}<div id="L_${k}"></div></div>`).join("");
+function addRow(k,vals){const c=LISTS[k],div=document.createElement("div");div.className="grid";div.style.marginTop="6px";div.innerHTML=c.map((h,i)=>`<input placeholder="${h}" value="${esc((vals||[])[i]||"")}">`).join("")+'<button type="button" onclick="this.parentNode.remove()" style="width:40px">✕</button>';$("L_"+k).appendChild(div)}
+function readLists(){const o={};for(const k in LISTS)o[k]=[...document.querySelectorAll("#L_"+k+" .grid")].map(g=>[...g.querySelectorAll("input")].map(i=>i.value.trim())).filter(r=>r.some(Boolean));return o}
+function payBox(d){const f=[];if(d.upi)f.push(["सामान्य निधी (घरपट्टी / फी)",d.upi]);if(d.upi2)f.push(["पाणीपुरवठा निधी (पाणीपट्टी)",d.upi2]);if(!f.length)return"";window.PAYF=f;window.PAYN=d.name;const first=d.taxd&&!isNaN(+d.taxd)?+d.taxd:"";
+ return `<hr><b>UPI ने थेट भरा (रकमेनुसार QR)</b><br><label style="font-size:13px">कशासाठी भरायचे?</label><br><select id="payf" onchange="payUpd()" style="padding:8px;margin:4px 0;max-width:100%">${f.map((x,i)=>`<option value="${i}">${esc(x[0])}</option>`).join("")}</select><br><label style="font-size:13px">रक्कम (रु.)</label><br><input id="paya" type="number" min="1" value="${first}" placeholder="उदा. 1500" oninput="payUpd()" style="padding:8px;margin:4px 0;width:140px"><div id="payq" style="margin-top:8px"></div><small id="payt"></small>`}
+function payUpd(){const f=window.PAYF[+$("payf").value],a=parseFloat($("paya").value),q=$("payq");if(!(a>0)){q.innerHTML="";$("payt").textContent="रक्कम टाका, QR आपोआप बनेल.";return}
+ const amt=a.toFixed(2).replace(/\.00$/,"");const u="upi://pay?pa="+f[1]+"&pn="+encodeURIComponent("ग्रामपंचायत "+window.PAYN)+"&am="+amt+"&cu=INR&tn="+encodeURIComponent("कर भरणा");
+ q.innerHTML='<img alt="UPI QR" width="170" height="170" style="background:#fff;padding:6px;border:1px solid #ddd;border-radius:8px" src="'+qr(u,170)+'">';$("payt").innerHTML="रु. "+amt+" · "+f[0]+"<br>UPI अॅपने स्कॅन करा. भरल्यानंतर पावतीसाठी ग्रामपंचायत कार्यालयाशी संपर्क करा (पेमेंट झाले का हे पोर्टल आपोआप तपासत नाही).";}
+function cloudSafe(d){const c=JSON.parse(JSON.stringify(d));if(c.lists&&c.lists.photo)c.lists.photo=c.lists.photo.filter(r=>r[0]&&!/^data:/i.test(r[0]));return c}
+function shrink(f,cb){const r=new FileReader();r.onerror=()=>cb(null);r.onload=()=>{const im=new Image();im.onerror=()=>cb(null);im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);let q=0.74,u=cv.toDataURL("image/jpeg",q);while(u.length>520000&&q>0.4){q-=0.08;u=cv.toDataURL("image/jpeg",q)}cb(u.length>650000?null:u)};im.src=r.result};r.readAsDataURL(f)}
+function pickPhotos(inp){const nm=$("name").value.trim().replace(/^ग्रामपंचायत\s+/,"");if(!nm){alert("आधी ग्रामपंचायतीचे नाव लिहा");inp.value="";return}if(!TOKEN){alert("आधी लॉगिन करा");inp.value="";return}const sl=EDIT||slug(nm);
+ [...inp.files].forEach(f=>{if(document.querySelectorAll("#L_photo .grid").length>=20){alert("एका GP साठी जास्तीत जास्त 20 फोटो");return}addRow("photo",["⏳ अपलोड होत आहे…","",""]);const row=$("L_photo").lastElementChild,box=row.querySelector("input");
+  const fail=m=>{row.remove();alert(m)};
+  shrink(f,u=>{if(!u)return fail("फोटो वाचता आला नाही किंवा खूप मोठा आहे");const uid="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+   post({action:"photo",slug:sl,uid:uid,mime:"image/jpeg",b64:u.split(",")[1]}).then(()=>{let n=0;const t=setInterval(()=>{n++;fetch(API+"?action=photoid&token="+encodeURIComponent(TOKEN)+"&uid="+uid).then(r=>r.json()).then(j=>{if(j&&j.ok&&j.id){clearInterval(t);box.value="https://drive.google.com/thumbnail?id="+j.id+"&sz=w1600"}else if(j&&j.error==="auth"){clearInterval(t);fail("सत्र संपले, पुन्हा लॉगिन करा")}else if(n>30){clearInterval(t);fail("अपलोड झाले नाही (वेळ संपला). पुन्हा प्रयत्न करा")}}).catch(()=>{})},1500)}).catch(()=>fail("अपलोड झाले नाही"))})});inp.value=""}
+function sceneSvg(h,n){const sx=[300,1100,700,1300][n%4],sy=[260,200,300,240][n%4],h2=(h+30)%360;const t=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${h},70%,${[62,48,70,55][n%4]}%)"/><stop offset="1" stop-color="hsl(${h2},80%,85%)"/></linearGradient></defs><rect width="1600" height="900" fill="url(#a)"/><circle cx="${sx}" cy="${sy}" r="110" fill="#fff" opacity=".85"/><path d="M0 640 Q400 ${420+n*30} 800 620 T1600 560 V900 H0Z" fill="hsl(${h2},45%,38%)"/><path d="M0 760 Q500 ${620-n*20} 1000 740 T1600 700 V900 H0Z" fill="hsl(${h2},50%,26%)"/></svg>`;return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(t)}
+function sceneRows(h){return [["नमुना फोटो १ (डेमो)","सुरुवातीचे दृश्य"],["नमुना फोटो २ (डेमो)",""],["नमुना फोटो ३ (डेमो)","फोटो लिंक टाकल्यावर खरे फोटो दिसतील"],["",""]].map((c,i)=>[sceneSvg(h,i),c[0],c[1]])}
+function sliderHTML(d){const P=((d.lists||{}).photo||[]).filter(r=>r[0]&&/^(https?:|data:image\/)/i.test(r[0]));if(!P.length)return"";const v=styOf(d)%3,n=P.length;window.SL={n:n,i:0,P:P};
+ return `<section class="p-sec" id="gallery"><h2>छायाचित्र दालन</h2><div class="sl" id="sl" data-v="${v}" tabindex="0" aria-label="छायाचित्र स्लायडर"><div class="sl-stage">${P.map((r,i)=>`<div class="sl-s" style="--o:${["20% 30%","80% 40%","50% 80%","30% 60%"][i%4]}"><img src="${esc(r[0])}" alt="${esc(r[1]||"फोटो "+(i+1))}" ${i?'loading="lazy"':""} draggable="false"></div>`).join("")}<div class="sl-shade"></div><div class="sl-cap" id="slcap"><h3 class="sl-t" id="slt"></h3><p class="sl-d" id="sld"></p></div>${n>1?'<button class="sl-ar sl-prev" onclick="slGo(-1,1)" aria-label="मागे">‹</button><button class="sl-ar sl-next" onclick="slGo(1,1)" aria-label="पुढे">›</button>':""}<div class="sl-count"><b id="slc">01</b> / ${String(n).padStart(2,"0")}</div>${n>1?'<div class="sl-bar"><i id="slb"></i></div>':""}</div>${n>1?`<div class="sl-thumbs">${P.map((r,i)=>`<button class="sl-th" onclick="slTo(${i})" aria-label="फोटो ${i+1}"><img src="${esc(r[0])}" alt="" loading="lazy" draggable="false"></button>`).join("")}</div><div class="sl-dots">${P.map((r,i)=>`<button class="sl-dot" onclick="slTo(${i})" aria-label="फोटो ${i+1}"></button>`).join("")}</div>`:""}</div></section>`}
+let SLT=null,SLR=null;
+function slShow(i){const S=window.SL;if(!S||!$("sl"))return;S.i=(i+S.n)%S.n;const r=S.P[S.i];document.querySelectorAll("#sl .sl-s").forEach((e,k)=>{if(k===S.i){e.classList.remove("on");void e.offsetWidth;e.classList.add("on")}else e.classList.remove("on")});
+ document.querySelectorAll("#sl .sl-th,#sl .sl-dot").forEach((e,k)=>e.classList.toggle("on",(k%S.n)===S.i));const th=document.querySelectorAll("#sl .sl-th")[S.i];if(th&&th.scrollIntoView&&th.offsetParent)th.parentNode.scrollTo({left:th.offsetLeft-th.parentNode.clientWidth/2+48,behavior:"smooth"});
+ $("slc").textContent=String(S.i+1).padStart(2,"0");$("slt").textContent=r[1]||"";$("sld").textContent=r[2]||"";const c=$("slcap");c.classList.remove("go");void c.offsetWidth;if(r[1]||r[2])c.classList.add("go");c.style.display=(r[1]||r[2])?"":"none";slBar()}
+function slBar(){const b=$("slb");if(!b)return;clearInterval(SLR);const S=window.SL;let el=0;const D=5500;b.style.width="0";SLR=setInterval(()=>{if(!$("slb")){clearInterval(SLR);return}if(S.hold||document.hidden)return;el+=100;b.style.width=Math.min(100,el/D*100)+"%";if(el>=D){clearInterval(SLR);slGo(1)}},100)}
+function slGo(d,manual){slShow(window.SL.i+d)}
+function slTo(i){slShow(i)}
+function initSlider(){clearInterval(SLR);const el=$("sl");if(!el)return;slShow(0);const S=window.SL;let x0=null,y0=0;el.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY;S.hold=1},{passive:true});el.addEventListener("touchend",e=>{S.hold=0;if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))slGo(dx<0?1:-1)},{passive:true});el.addEventListener("mouseenter",()=>S.hold=1);el.addEventListener("mouseleave",()=>S.hold=0);el.addEventListener("keydown",e=>{if(e.key==="ArrowRight")slGo(1);if(e.key==="ArrowLeft")slGo(-1)})}
+const qr=(data,sz)=>{qrcode.stringToBytes=qrcode.stringToBytesFuncs["UTF-8"];const q=qrcode(0,"M");q.addData(data,"Byte");q.make();const svg=q.createSvgTag({cellSize:4,margin:0,scalable:true});return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)};
+function sendG(sl){const t=$("gtext").value.trim();if(!t)return;const g=JSON.parse(localStorage.getItem("sangramG")||"[]");g.push({gp:sl,n:$("gname").value,t:t,at:new Date().toISOString()});localStorage.setItem("sangramG",JSON.stringify(g));$("gtext").value="";$("gmsg").textContent=" ✔ नोंद झाली (डेमो)"}
+
+const STY={1:{c:"#7a1f2b",c2:"#d4a017",hd:n=>"ग्रामपंचायत "+n,tg:"सेवा · पारदर्शकता · विकास"},2:{c:"#0b5aa6",c2:"#00b0ff",hd:n=>n+" ग्रामपंचायत · आपले गाव",tg:"आपले गाव, आपली ग्रामपंचायत"},3:{c:"#14213d",c2:"#d4af37",hd:n=>"॥ ग्रामपंचायत "+n+" ॥",tg:"परंपरा आणि प्रगतीचा संगम"},4:{c:"#1b7a3a",c2:"#8bc34a",hd:n=>n+" : हरित गाव",tg:"स्वच्छ · हरित · समृद्ध"},5:{c:"#d35400",c2:"#ffb300",hd:n=>"स्वागत आहे, "+n,tg:"नव्या दिवसाची नवी सुरुवात"},6:{c:"#006d77",c2:"#2bb3c0",hd:n=>"ग्रामपंचायत "+n+" | डिजिटल गाव",tg:"डिजिटल सेवा, सर्वांसाठी"}};
+function styOf(d){let n=+d.sty||0;if(!n){let x=0;for(const ch of (d.lgd||d.slug||d.name||"x"))x=(x*31+ch.charCodeAt(0))%997;n=1+x%6}return n}
+const ABH=["मुख्यमंत्री समृद्ध पंचायतराज अभियान हे राज्यातील ग्रामपंचायतींच्या कामकाजाचे मूल्यमापन करणारे अभियान आहे.","ग्रामपंचायतीने शासन निर्णयातील मुद्द्यांनुसार केलेल्या कामाचे गुण दिले जातात (सुधारित प्रश्नावली, एकूण १०० गुण).","ग्रामपंचायतीची माहिती नियमित भरली जाते आणि तालुका व जिल्हा स्तरावर तपासली जाते.","अधिकृत माहिती, शासन निर्णय आणि निकाल पंचायत राज विभागाच्या अधिकृत स्रोतांतून पाहावेत."];
+const PAL=["#c62828","#1565c0","#2e7d32","#ef6c00","#6a1b9a","#00838f","#ad1457","#4e342e","#558b2f","#283593"];
+function secColors(root,seed){let off=0;for(const ch of seed)off=(off*17+ch.charCodeAt(0))%PAL.length;const secs=[...root.querySelectorAll(".p-sec[id]")];secs.forEach((sec,i)=>{const c=PAL[(off+i*3)%PAL.length];sec.style.setProperty("--c",c);const a=root.querySelector('.p-menu a[href="#'+sec.id+'"]');if(a){a.style.color=c;a.style.setProperty("--c",c)}})}
+function reveal(root){const ANIM={notice:"flip",abh:"fade",intro:"zoom",people:"left",staff:"right",services:"pop",schemes:"up",finance:"zoom",anganwadi:"pop",water:"left",amen:"up",wards:"right",sabha:"flip",works:"up",dl:"pop",award:"rot",grievance:"fade",emer:"left",map:"fade",tax:"up",gallery:"zoom",contact:"right"};const V=["up","left","right","zoom","flip","pop"];
+const els=root.querySelectorAll(".p-sec,.p-card,.p-foot");els.forEach((e,i)=>{let a;if(e.classList.contains("p-sec"))a=ANIM[e.id]||V[i%V.length];else{const sc=e.closest(".p-sec[id]");a=(sc&&ANIM[sc.id])||V[i%V.length]}e.classList.add("rv","rv-"+a)});
+ const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const e=en.target;e.style.transitionDelay=(e.classList.contains("p-card")?Math.min([...e.parentNode.children].indexOf(e),8)*60:0)+"ms";e.classList.add("in");io.unobserve(e);if(e.querySelector&&e.classList.contains("stat"))countUp(e)}}),{threshold:.08});
+ els.forEach(e=>io.observe(e));
+ root.querySelectorAll(".stat b").forEach(b=>{b.dataset.v=b.textContent});
+ const nav=root.querySelector(".p-menu");let links=[...root.querySelectorAll(".p-menu a")];const pos=x=>{const e=root.querySelector("#"+x.getAttribute("href").slice(1));return e?[...root.querySelectorAll(".p-sec[id]")].indexOf(e):999};links.sort((x,y)=>pos(x)-pos(y));if(nav)links.forEach(x=>nav.appendChild(x));const secs=links.map(a=>root.querySelector("#"+a.getAttribute("href").slice(1))).filter(Boolean);
+ window.onscroll=()=>{let cur=null,best=-1e9;secs.forEach(s=>{const t=s.getBoundingClientRect().top;if(t<120&&t>best){best=t;cur=s.id}});links.forEach(a=>a.classList.toggle("act",a.getAttribute("href")=="#"+cur))}}
+function countUp(card){const b=card.querySelector("b");const raw=b.dataset.v||"";const m=raw.match(/[\\d,]+/);if(!m)return;const num=+m[0].replace(/,/g,"");if(!num||num>1e9)return;const pre=raw.slice(0,m.index),suf=raw.slice(m.index+m[0].length);const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/900),v=Math.round(num*(1-Math.pow(1-p,3)));b.textContent=pre+(m[0].includes(",")?v.toLocaleString("en-IN"):v)+suf;if(p<1)requestAnimationFrame(f);else b.textContent=raw})(t0)}
+let t0=Date.now();
+function tab(n){$("v1").style.display=n==1?"":"none";$("v2").style.display=n==2?"":"none";$("t1").className=n==1?"on":"";$("t2").className=n==2?"on":"";if(n==2)renderList()}
+function fillSample(){for(const k in LISTS)$("L_"+k).innerHTML="";
+ [["१","श्री. सदस्य क","650"],["२","सौ. सदस्य ख","700"]].forEach(r=>addRow("ward",r));addRow("notice",["०१-१२-२०२६","ग्रामसभा सूचना","१५ डिसेंबरला सकाळी ११ वा. ग्रामसभा"]);addRow("sabha",["२६-११-२०२६","ग्रामसभा","पाणीपुरवठा योजनेस मंजुरी"]);[["घरकुल","12","सुरू"],["जल जीवन मिशन","100","पूर्ण"]].forEach(r=>addRow("scheme",r));addRow("works",["रस्ता काँक्रीटीकरण","450000","पूर्ण"]);addRow("dl",["जन्म दाखला अर्ज","#"]);[["ग्रामपंचायत कार्यालय","0000000000"],["आरोग्य केंद्र","0000000001"]].forEach(r=>addRow("emer",r));addRow("award",["नमुना पुरस्कार","२०२६"]);$("upi").value="gp@upi";$("upi2").value="gp-pani@upi";
+const v={name:"नमुना",taluka:"बुलढाणा",district:"बुलढाणा",pop:2500,area:"1200",hh:540,sarpanch:"श्री. नमुना सरपंच",upsarpanch:"सौ. नमुना उपसरपंच",gpo:"श्री. नमुना GPO",members:"सदस्य १, सदस्य २, सदस्य ३, सदस्य ४",staff:"लिपिक, ऑपरेटर, शिपाई",phone:"0000000000",email:"gp@example.com",addr:"ग्रामपंचायत कार्यालय",about:"हे गाव शेती व पशुपालनासाठी ओळखले जाते. ग्रामपंचायत सर्व नागरिक सेवा ऑनलाइन देते."};for(const k in v)$(k).value=v[k]}
+function make(){const name=$("name").value.trim().replace(/^ग्रामपंचायत\s+/,"");if(!name){alert("ग्रामपंचायतीचे नाव लिहा");return}
+ const d={};["name","taluka","district","lgd","est","wards","shg","dps","dzp","sty","headline","tagline","abhupd","mapurl","upi","upi2","bstyle","fc_t","fc_u","own","oth","aw","awb","awg","taxd","nal","pp","mil","male","female","pop","area","hh","sarpanch","upsarpanch","gpo","members","staff","phone","email","addr","about","color"].forEach(k=>d[k]=$(k).value);
+ d.lists=readLists();d.amen=[...document.querySelectorAll("#amenchk input:checked")].map(i=>i.value);d.secs=[...document.querySelectorAll("#secs input:checked")].map(i=>i.value);d.made=new Date().toISOString();
+ const s=store();d.slug=EDIT||slug(name);if(EDIT&&s[EDIT]&&s[EDIT].made)d.made=s[EDIT].made;s[d.slug]=d;EDIT=null;save(s);cloudPush(d.slug,d);
+ $("tm").textContent=" ✔ तयार! ("+Math.max(1,Math.round((Date.now()-t0)/1000))+" सेकंदात)";
+ $("gen").style.display="flex";setTimeout(()=>{$("gen").style.display="none";show(d.slug)},900)}
+function renderList(){const s=store(),k=Object.keys(s);$("list").innerHTML="<tr><th>GP</th><th>तालुका</th><th>लिंक</th><th></th></tr>"+(k.length?k.map(x=>`<tr><td>${esc(s[x].name)}</td><td>${esc(s[x].taluka)}</td><td><a href="${location.href.split('#')[0]}#gp=${esc(x)}" target="_blank" style="word-break:break-all">#gp=${esc(x)}</a>${CLOUD[x]?" ☁":""}</td><td><button class="btn" style="padding:6px 12px;font-size:14px" onclick="show('${x}')">उघडा</button> <button class="btn" style="padding:6px 12px;font-size:14px;background:#1565c0" onclick="editGP('${x}')">संपादन</button> <button class="btn alt" style="padding:6px 12px;font-size:14px" onclick="del('${x}')">काढा</button></td></tr>`).join(""):"<tr><td colspan=4>अजून पोर्टल नाही</td></tr>")}
+let EDIT=null;
+function editGP(x){const d=store()[x];if(!d)return;EDIT=x;tab(1);
+ for(const k in d){const e=document.getElementById(k);if(e&&typeof d[k]!=="object")e.value=d[k]}
+ for(const k in LISTS){$("L_"+k).innerHTML="";((d.lists||{})[k]||[]).forEach(r=>addRow(k,r))}
+ document.querySelectorAll("#amenchk input").forEach(i=>i.checked=(d.amen||[]).includes(i.value));
+ document.querySelectorAll("#secs input").forEach(i=>i.checked=!d.secs||d.secs.includes(i.value));
+ $("tm").textContent=" ✎ संपादन: "+d.name+" (बदल करून पुन्हा पोर्टल बनवा दाबा)";window.scrollTo(0,0)}
+function del(x){const s=store();delete s[x];save(s);renderList();cloudDel(x)}
+function show(slugv){const d=store()[slugv];if(!d)return;location.hash="gp="+slugv;
+ const has=x=>d.secs.includes(x);
+ const L=d.lists||{};const tbl=(hd,rows)=>`<div style="overflow:auto"><table style="background:#fff;border-radius:12px"><tr>${hd.map(x=>`<th>${x}</th>`).join("")}</tr>${rows.map(r=>`<tr>${hd.map((_,i)=>`<td>${esc(r[i])}</td>`).join("")}</tr>`).join("")}</table></div>`;
+ const has2=k=>has(k)&&(L[k]||[]).length;
+ const menu=SECS.filter(s=>has(s[0])&&!(s[0]=="intro"&&!d.about&&!d.pop&&!d.lgd)).map(s=>`<a href="#${s[0]}" onclick="document.getElementById('${s[0]}').scrollIntoView({behavior:'smooth'});return false">${s[1]}</a>`).join("");
+ const ppl=[["सरपंच",d.sarpanch],["उपसरपंच",d.upsarpanch],["ग्रामपंचायत अधिकारी",d.gpo]].filter(x=>x[1]);
+ const mem=split(d.members),stf=split(d.staff);
+ const card=(r,n)=>`<div class="p-card"><div class="av">${esc((n||"?").replace(/^(श्री\.?|सौ\.?)\s*/,"").charAt(0))}</div><b>${esc(n)}</b><div style="color:#666;font-size:13px">${esc(r)}</div></div>`;
+ const stat=(l,v)=>v?`<div class="p-card stat"><b>${esc(v)}</b>${l}</div>`:"";
+ const sn=styOf(d),SP=STY[sn],col=d.color||SP.c;const ttl=d.headline||SP.hd(esc(d.name)),tg=d.tagline||SP.tg;
+ let h=`<div class="st st${sn}" style="--c:${col};--c2:${SP.c2}"><div class="top" style="height:${d.bstyle=="tri"?"14px":"6px"}"></div><div class="p-banner" style="background:${d.bstyle=="grad"?"linear-gradient(120deg,"+col+",#222)":col}"><h1>${ttl}</h1><p>${[d.taluka&&"ता. "+esc(d.taluka),d.district&&"जि. "+esc(d.district)].filter(Boolean).join(", ")}</p><div class="tag">${esc(tg)}</div></div><nav class="p-menu">${menu}</nav>`;
+ h+=`<div class="p-sec"><div class="p-cards">${stat("लोकसंख्या",d.pop)}${stat("वार्ड",d.wards||(L.ward||[]).length||"")}${stat("सूचना",(L.notice||[]).length||"")}${stat("विकास कामे",(L.works||[]).length||"")}${stat("योजना",(L.scheme||[]).length||"")}</div></div>`;
+ if(has("gallery")){const g=sliderHTML(d);if(g)h+=g}
+ if(has2("notice"))h+=`<section class="p-sec" id="notice"><h2>सूचना</h2>${L.notice.map(r=>`<div class="p-card" style="text-align:left;margin-bottom:8px;border-left:5px solid var(--c)"><small>${esc(r[0])}</small><br><b>${esc(r[1])}</b><br>${esc(r[2])}</div>`).join("")}</section>`;
+ if(has("abh"))h+=`<section class="p-sec" id="abh"><h2>मुख्यमंत्री समृद्ध पंचायतराज अभियान</h2><div class="p-card abh" style="text-align:left">${ABH.map(x=>"<div style='margin:6px 0'>• "+x+"</div>").join("")}${d.abhupd?`<hr><b>ग्रामपंचायत ${esc(d.name)} चे अपडेट:</b><br>${esc(d.abhupd)}`:`<hr><small>या ग्रामपंचायतीचे स्थानिक अपडेट लवकरच येथे दिसतील.</small>`}</div></section>`;
+ if(has("intro")&&(d.about||d.pop||d.lgd))h+=`<section class="p-sec" id="intro"><h2>परिचय</h2><div class="p-cards">${stat("लोकसंख्या",d.pop)}${stat("कुटुंबे",d.hh)}${stat("क्षेत्रफळ (हे.)",d.area)}${stat("वार्ड",d.wards)}${stat("बचत गट",d.shg)}${stat("पुरुष",d.male)}${stat("स्त्री",d.female)}${stat("LGD कोड",d.lgd)}</div>${d.about?`<p style="background:#fff;padding:14px;border-radius:12px">${esc(d.about)}</p>`:""}</section>`;
+ if(has("people")&&(ppl.length||mem.length))h+=`<section class="p-sec" id="people"><h2>पदाधिकारी</h2><div class="p-cards">${ppl.map(x=>card(x[0],x[1])).join("")}${mem.map(m=>card("सदस्य",m)).join("")}</div></section>`;
+ if(has("staff")&&stf.length)h+=`<section class="p-sec" id="staff"><h2>कर्मचारी</h2><div class="p-cards">${stf.map(m=>card("कर्मचारी",m)).join("")}</div></section>`;
+ if(has("services"))h+=`<section class="p-sec" id="services"><h2>नागरिक सेवा</h2><div class="p-cards">${["जन्म दाखला","मृत्यू दाखला","रहिवासी दाखला","विवाह नोंद","ना-देय प्रमाणपत्र","तक्रार नोंद"].map(x=>`<div class="p-card svc"><div class="av" style="width:40px;height:40px;font-size:18px">✓</div><b>${x}</b><br><small>ऑनलाइन अर्ज</small></div>`).join("")}</div></section>`;
+ if(has("schemes"))h+=`<section class="p-sec" id="schemes"><h2>योजना</h2>${(L.scheme||[]).length?tbl(LISTS.scheme,L.scheme):`<div class="p-cards">${["घरकुल (PMAY-G)","रोहयो (MGNREGA)","जल जीवन मिशन","स्वच्छ भारत"].map(x=>`<div class="p-card svc"><b>${x}</b></div>`).join("")}</div>`}</section>`;
+
+ const num=v=>v?Number(v).toLocaleString("en-IN"):"";
+ if(has("finance")&&(d.fc_t||d.fc_u||d.own||d.oth))h+=`<section class="p-sec" id="finance"><h2>आर्थिक माहिती</h2><div class="p-cards">${stat("१५ वा वित्त आयोग (टाईड)",num(d.fc_t)?"₹ "+num(d.fc_t):"")}${stat("१५ वा वित्त आयोग (अनटाईड)",num(d.fc_u)?"₹ "+num(d.fc_u):"")}${stat("स्वतःचे उत्पन्न",num(d.own)?"₹ "+num(d.own):"")}${stat("इतर उत्पन्न",num(d.oth)?"₹ "+num(d.oth):"")}</div></section>`;
+ if(has("anganwadi")&&d.aw)h+=`<section class="p-sec" id="anganwadi"><h2>अंगणवाडी</h2><div class="p-cards">${stat("अंगणवाडी",d.aw)}${stat("मुले",d.awb)}${stat("मुली",d.awg)}</div></section>`;
+ if(has("water")&&(d.nal||d.taxd||d.pp||d.mil))h+=`<section class="p-sec" id="water"><h2>पाणीपुरवठा</h2><div class="p-cards">${stat("नळधारक",d.nal)}${stat("पाणीपट्टी (रु.)",num(d.pp))}${stat("कर मागणी (रु.)",num(d.taxd))}${stat("मिळकत संख्या",d.mil)}</div></section>`;
+ if(has("amen"))h+=`<section class="p-sec" id="amen"><h2>सुविधा</h2><div class="p-cards">${AMEN.map(a=>{const y=(d.amen||[]).includes(a);return `<div class="p-card" style="display:flex;justify-content:space-between;align-items:center;text-align:left"><span>${a}</span><b style="padding:3px 12px;border-radius:6px;color:#fff;background:${y?"#138808":"#c62828"}">${y?"होय":"नाही"}</b></div>`}).join("")}</div></section>`;
+
+ if(has2("ward"))h+=`<section class="p-sec" id="wards"><h2>वार्ड माहिती</h2>${tbl(LISTS.ward,L.ward)}</section>`;
+ if(has2("sabha"))h+=`<section class="p-sec" id="sabha"><h2>ग्रामसभा / सभा</h2>${tbl(LISTS.sabha,L.sabha)}</section>`;
+ if(has2("works"))h+=`<section class="p-sec" id="works"><h2>विकास कामे</h2>${tbl(LISTS.works,L.works)}</section>`;
+ if(has2("dl"))h+=`<section class="p-sec" id="dl"><h2>डाउनलोड्स</h2><div class="p-cards">${L.dl.map(r=>`<a class="p-card svc" style="text-decoration:none;color:inherit" href="${esc(r[1]||"#")}" target="_blank"><b>⬇ ${esc(r[0])}</b></a>`).join("")}</div></section>`;
+ if(has2("award"))h+=`<section class="p-sec" id="award"><h2>पुरस्कार</h2><div class="p-cards">${L.award.map(r=>`<div class="p-card svc"><b>${esc(r[0])}</b><br><small>${esc(r[1])}</small></div>`).join("")}</div></section>`;
+ if(has("grievance"))h+=`<section class="p-sec" id="grievance"><h2>तक्रार / सूचना नोंद</h2><div class="p-card" style="text-align:left"><input id="gname" placeholder="तुमचे नाव" style="margin-bottom:6px"><textarea id="gtext" placeholder="तक्रार / सूचना लिहा"></textarea><button class="btn" style="margin-top:6px" onclick="sendG('${d.slug}')">नोंदवा</button><span id="gmsg" class="timer"></span></div></section>`;
+ if(has2("emer"))h+=`<section class="p-sec" id="emer"><h2>आपत्कालीन संपर्क</h2><div class="p-cards">${L.emer.map(r=>`<div class="p-card svc"><b>${esc(r[0])}</b><br><a href="tel:${esc(r[1])}">${esc(r[1])}</a></div>`).join("")}</div></section>`;
+ if(has("map")&&d.mapurl)h+=`<section class="p-sec" id="map"><h2>गावाचा नकाशा</h2><iframe src="${esc(d.mapurl)}" style="width:100%;height:300px;border:0;border-radius:12px" loading="lazy"></iframe></section>`;
+ if(has("tax"))h+=`<section class="p-sec" id="tax"><h2>कर भरणा</h2><div class="p-card" style="text-align:left">घरपट्टी / पाणीपट्टी: ग्रामपंचायत कार्यालयात रोख भरून पावती घ्या.${payBox(d)}<br><small>(डेमो: ऑनलाइन पावती नंतर जोडणे)</small></div></section>`;
+ if(has("contact"))h+=`<section class="p-sec" id="contact"><h2>संपर्क</h2><div class="p-card" style="text-align:left">${d.addr?"📍 "+esc(d.addr)+"<br>":""}${d.phone?"📞 "+esc(d.phone)+"<br>":""}${d.email?"✉ "+esc(d.email):""}</div></section>`;
+ h+=`<div class="p-foot"><img alt="QR" width="90" height="90" style="background:#fff;padding:4px;border-radius:6px" src="${qr(location.href.split("#")[0]+"#gp="+d.slug,90)}"><br>पोर्टलची लिंक QR ने शेअर करा<br>© ग्रामपंचायत ${esc(d.name)} · संग्राम द्वारे विकसित · Developed by Sonu Imran</div></div><div class="back" onclick="back()">← Admin कडे</div>`;
+ $("portal").innerHTML=h;initSlider();$("portal").style.display="block";$("admin").style.display="none";scrollTo(0,0);secColors($("portal"),(store()[(location.hash.match(/gp=([^&]+)/)||[])[1]]||{}).slug||"x");reveal($("portal"))}
+function back(){if(!AUTH)return;$("portal").style.display="none";$("admin").style.display="";history.replaceState(null,"","#");tab(2)}
+(function init(){const s=store();{s["sample"]={name:"नमुना",slug:"sample",taluka:"बुलढाणा",district:"बुलढाणा",pop:"2500",hh:"540",area:"1200",sarpanch:"श्री. नमुना सरपंच",upsarpanch:"सौ. नमुना उपसरपंच",gpo:"श्री. नमुना GPO",members:"सदस्य १, सदस्य २, सदस्य ३",staff:"लिपिक, शिपाई",phone:"0000000000",email:"gp@example.com",addr:"ग्रामपंचायत कार्यालय",about:"हे नमुना पोर्टल आहे.",color:"#7a1f2b",secs:SECS.map(x=>x[0]),upi:"gp@upi",upi2:"gp-pani@upi",lists:{ward:[["१","श्री. सदस्य क","650"],["२","सौ. सदस्य ख","700"]],notice:[["०१-१२-२०२६","ग्रामसभा सूचना","१५ डिसेंबरला सकाळी ११ वा. ग्रामसभा"]],sabha:[["२६-११-२०२६","ग्रामसभा","पाणीपुरवठा योजनेस मंजुरी"]],scheme:[["घरकुल","12","सुरू"],["जल जीवन मिशन","100","पूर्ण"]],works:[["रस्ता काँक्रीटीकरण","450000","पूर्ण"]],dl:[["जन्म दाखला अर्ज","#"]],emer:[["ग्रामपंचायत कार्यालय","0000000000"]],award:[["नमुना पुरस्कार","२०२६"]]},fc_t:"500000",fc_u:"530000",own:"2000",oth:"5000",aw:"3",awb:"75",awg:"85",nal:"100",pp:"10000",taxd:"20000",mil:"500",amen:["पाणीपुरवठा","विद्युत पुरवठा","प्राथमिक शाळा","वाचनालय","घनकचरा व्यवस्थापन"]};s["sample"].sty="1";s["sample"].color="";s["sample"].headline="";const b=JSON.parse(JSON.stringify(s["sample"]));b.name="हरितपूर";b.slug="haritpur";b.sty="4";b.tagline="स्वच्छ · हरित · समृद्ध";b.sarpanch="श्री. नमुना सरपंच २";b.color="";s["haritpur"]=b;const c=JSON.parse(JSON.stringify(s["sample"]));c.name="सूर्योदयनगर";c.slug="suryodaynagar";c.sty="2";c.headline="आपले स्वागत आहे: सूर्योदयनगर";c.color="#0b5aa6";s["suryodaynagar"]=c;const e2=JSON.parse(JSON.stringify(s["sample"]));e2.name="राजापूर";e2.slug="rajapur";e2.color="";e2.sty="3";e2.abhupd="नमुना: या गावात अभियानाअंतर्गत वृक्षलागवड झाली (डेमो मजकूर).";s["rajapur"]=e2;s["sample"].lists.photo=sceneRows(345);s["haritpur"].lists.photo=sceneRows(135);s["suryodaynagar"].lists.photo=sceneRows(205);s["rajapur"].lists.photo=sceneRows(35);save(s)}
+ const m=location.hash.match(/gp=([^&]+)/);if(m)show(decodeURIComponent(m[1]))})();
+
+const API="https://script.google.com/macros/s/AKfycbwaOp99a7KWQtPttphoZts11cr-qzvReCwJ_8ckJLU-5GE_GQN0aXrXI2l1LyhnmVVu/exec";
+const CLOUD={};const LOCALONLY=["sample","haritpur","suryodaynagar","rajapur"];
+let TOKEN=localStorage.getItem("sangramTok")||"";let AUTH=false;
+function cloudMsg(t){const e=document.getElementById("tm");if(e)e.textContent=t}
+function post(o){o.token=TOKEN;return fetch(API,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(o)}).then(()=>({ok:true,opaque:true}))}
+function cloudPush(slug,data){if(LOCALONLY.includes(slug))return;cloudMsg(" ☁ सेव्ह होत आहे…");post({action:"save",slug:slug,data:cloudSafe(data)}).then(()=>setTimeout(()=>{fetch(API+"?action=list&token="+encodeURIComponent(TOKEN)).then(r=>r.json()).then(j=>{if(j&&j.error==="auth"){logout(true);return}if(j&&j.ok&&j.data[slug]){CLOUD[slug]=1;cloudMsg(" ☁ क्लाउडवर सेव्ह झाले");renderList()}else cloudMsg(" ⚠ क्लाउड सेव्ह झाले नाही, पुन्हा प्रयत्न करा")}).catch(()=>cloudMsg(" ⚠ क्लाउड तपासता आले नाही"))},2500)).catch(()=>cloudMsg(" ⚠ क्लाउड सेव्ह झाले नाही (फक्त या ब्राउझरमध्ये)"))}
+function cloudDel(slug){if(LOCALONLY.includes(slug))return;delete CLOUD[slug];post({action:"delete",slug:slug}).catch(()=>{})}
+function cloudPull(){const showHash=()=>{const m=location.hash.match(/gp=([^&]+)/);if(m&&$("portal").style.display!=="block")show(decodeURIComponent(m[1]))};
+ const m=location.hash.match(/gp=([^&]+)/);
+ if(AUTH){fetch(API+"?action=list&token="+encodeURIComponent(TOKEN)).then(r=>r.json()).then(j=>{if(!j||!j.ok){if(j&&j.error==="auth")logout(true);return}const s=store();for(const k in j.data){s[k]=j.data[k];CLOUD[k]=1}for(const k in CLOUD){if(!j.data[k])delete CLOUD[k]}save(s);renderList();showHash()}).catch(()=>{})}
+ else if(m){fetch(API+"?slug="+encodeURIComponent(decodeURIComponent(m[1]))).then(r=>r.json()).then(j=>{if(!j||!j.ok)return;const s=store();for(const k in j.data)s[k]=j.data[k];save(s);showHash()}).catch(()=>{})}}
+function setAuth(on){AUTH=on;document.body.classList.toggle("noadm",!on);const l=$("login");if(on){l.style.display="none";if($("portal").style.display!=="block")$("admin").style.display=""}else{if($("portal").style.display!=="block"&&!/gp=/.test(location.hash)){$("admin").style.display="none";l.style.display="flex"}}}
+function logout(expired){TOKEN="";localStorage.removeItem("sangramTok");$("portal").style.display="none";history.replaceState(null,"","#");setAuth(false);$("lmsg").textContent=expired===true?"सत्र संपले, पुन्हा लॉगिन करा":""}
+function doLogin(){const u=$("lu").value.trim(),p=$("lp").value;if(!u||!p){$("lmsg").textContent="युजरनेम व पासवर्ड भरा";return}$("lbtn").disabled=true;$("lmsg").textContent="तपासत आहे…";
+ fetch(API+"?action=login&user="+encodeURIComponent(u)+"&pass="+encodeURIComponent(p)).then(r=>r.json()).then(j=>{$("lbtn").disabled=false;if(j&&j.ok){TOKEN=j.token;localStorage.setItem("sangramTok",TOKEN);$("lp").value="";$("lmsg").textContent="";setAuth(true);cloudPull()}else $("lmsg").textContent=(j&&j.error==="locked")?"खूप चुकीचे प्रयत्न, थोड्या वेळाने पुन्हा करा":"युजरनेम किंवा पासवर्ड चुकीचा"}).catch(()=>{$("lbtn").disabled=false;$("lmsg").textContent="कनेक्शन त्रुटी, पुन्हा प्रयत्न करा"})}
+(function gate(){const hasGp=/gp=/.test(location.hash);
+ if(TOKEN){if(!hasGp)$("admin").style.display="none";fetch(API+"?action=check&token="+encodeURIComponent(TOKEN)).then(r=>r.json()).then(j=>{if(j&&j.ok){setAuth(true)}else{TOKEN="";localStorage.removeItem("sangramTok");setAuth(false)}cloudPull()}).catch(()=>{setAuth(false);cloudPull()})}
+ else{setAuth(false);cloudPull()}})();
+</script></body></html>
